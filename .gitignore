@@ -1,0 +1,15 @@
+.env
+node_modules/
+dist/
+.platformio/
+*.tsbuildinfo
+firmware/include/secrets.h
+
+# Exclude documentation files from repository
+docs/
+system_requirement_specification.md
+sbems_features_specification.md
+rest_api_specification.md
+database_schema_design.md
+hardware_assembly_guide.md
+mqtt_protocol_specification.md

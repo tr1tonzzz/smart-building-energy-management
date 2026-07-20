@@ -1,0 +1,11 @@
+{
+  "name": "smart-building-energy-management",
+  "private": true,
+  "packageManager": "pnpm@10.0.0",
+  "scripts": {
+    "dev": "pnpm --parallel --filter @sbems/api --filter @sbems/web dev",
+    "build": "pnpm --filter @sbems/api build && pnpm --filter @sbems/web build",
+    "test": "pnpm --filter @sbems/api test",
+    "lint": "pnpm --filter @sbems/api lint && pnpm --filter @sbems/web lint"
+  }
+}
