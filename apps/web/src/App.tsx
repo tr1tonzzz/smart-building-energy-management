@@ -9,6 +9,7 @@ import { RelayControls } from './components/RelayControls';
 import { OverviewSummary } from './components/OverviewSummary';
 import { ExportReports } from './components/ExportReports';
 import { RoomSwitcher } from './components/RoomSwitcher';
+import { DeviceManagement } from './components/DeviceManagement';
 
 const apiBaseUrl = import.meta.env.VITE_API_URL ?? 'http://localhost:3000';
 
@@ -33,7 +34,7 @@ export default function App() {
   const [rooms, setRooms] = useState<RoomData[]>([]);
   const [selectedRoomId, setSelectedRoomId] = useState<number | null>(null);
 
-  const [activeTab, setActiveTab] = useState<'overview' | 'floorplan' | 'telemetry' | 'analytics'>('overview');
+  const [activeTab, setActiveTab] = useState<'overview' | 'floorplan' | 'telemetry' | 'analytics' | 'devices'>('overview');
 
   const [latest, setLatest] = useState<LatestTelemetry | null>(null);
   const [ewr, setEwr] = useState<EwrData | null>(null);
@@ -196,6 +197,12 @@ export default function App() {
           </svg>
           <span>Lịch sử & Mô phỏng Ngân sách</span>
         </button>
+        <button className={`tab-btn ${activeTab === 'devices' ? 'active' : ''}`} onClick={() => setActiveTab('devices')}>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+            <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83" />
+          </svg>
+          <span>Quản lý Thiết bị & Phòng</span>
+        </button>
       </nav>
 
       {/* Top Metrics Banner */}
@@ -237,8 +244,8 @@ export default function App() {
         />
       </section>
 
-      {/* Universal Quick Room Switcher (Active on non-overview tabs) */}
-      {activeTab !== 'overview' && (
+      {/* Universal Quick Room Switcher (Active on non-overview & non-devices tabs) */}
+      {activeTab !== 'overview' && activeTab !== 'devices' && (
         <RoomSwitcher rooms={rooms} selectedRoomId={selectedRoomId} onSelectRoom={setSelectedRoomId} />
       )}
 
@@ -270,6 +277,10 @@ export default function App() {
           <HistoryChart data={history} range={chartRange} onRangeChange={setChartRange} loading={chartLoading} />
           <SavingsSimulator />
         </>
+      )}
+
+      {activeTab === 'devices' && (
+        <DeviceManagement rooms={rooms} token={token} apiBaseUrl={apiBaseUrl} onRefreshRooms={loadRooms} />
       )}
     </main>
   );

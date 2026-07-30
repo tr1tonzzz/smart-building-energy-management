@@ -79,6 +79,39 @@ export function createApp(dependencies: AppDependencies = {}) {
     } catch (error) { next(error); }
   });
 
+  app.post('/api/v1/rooms', requireAuth, async (request, response, next) => {
+    try {
+      const createRoomSchema = z.object({
+        room_code: z.string().min(1),
+        floor_number: z.coerce.number().int().min(1),
+        area_m2: z.coerce.number().positive().optional(),
+      });
+      const body = createRoomSchema.parse(request.body);
+      const newRoom = await repository().createRoom({ roomCode: body.room_code, floorNumber: body.floor_number, areaM2: body.area_m2 });
+      response.status(201).json({ status: 'success', data: newRoom });
+    } catch (error) { next(error); }
+  });
+
+  app.get('/api/v1/devices', requireAuth, async (_request: AuthenticatedRequest, response, next) => {
+    try {
+      const devices = await repository().listDevices();
+      response.json({ status: 'success', data: devices });
+    } catch (error) { next(error); }
+  });
+
+  app.post('/api/v1/devices', requireAuth, async (request, response, next) => {
+    try {
+      const createDeviceSchema = z.object({
+        mac_address: z.string().min(12),
+        room_id: z.coerce.number().int().positive(),
+        device_type: z.string().default('ESP32_NODE_GATEWAY'),
+      });
+      const body = createDeviceSchema.parse(request.body);
+      await repository().createDevice({ macAddress: body.mac_address, roomId: body.room_id, deviceType: body.device_type });
+      response.status(201).json({ status: 'success', message: 'Device bound successfully.' });
+    } catch (error) { next(error); }
+  });
+
   app.use((error: unknown, _request: Request, response: Response, _next: NextFunction) => {
     if (error instanceof z.ZodError) { response.status(400).json({ status: 'error', code: 'VALIDATION_ERROR', message: error.issues[0]?.message }); return; }
     console.error(error); response.status(500).json({ status: 'error', code: 'INTERNAL_ERROR', message: 'Unexpected server error.' });

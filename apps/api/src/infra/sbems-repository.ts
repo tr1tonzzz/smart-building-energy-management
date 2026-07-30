@@ -179,4 +179,40 @@ export class SbemsRepository {
     await this.pool.query(`UPDATE device_commands SET status = $2, error_message = $3, acknowledged_at = NOW() WHERE id = $1`,
       [commandId, status, error]);
   }
+
+  async listDevices() {
+    const result = await this.pool.query<{
+      mac_address: string; room_id: number; room_code: string; floor_number: number; device_type: string; current_status: string; last_seen: Date | null;
+    }>(`
+      SELECT d.mac_address, d.room_id, r.room_code, f.floor_number, d.device_type, d.current_status, d.last_seen
+      FROM devices d JOIN rooms r ON r.id = d.room_id JOIN floors f ON f.id = r.floor_id
+      ORDER BY f.floor_number, r.room_code, d.mac_address
+    `);
+    return result.rows;
+  }
+
+  async createDevice(input: { macAddress: string; roomId: number; deviceType: string }) {
+    await this.pool.query(`
+      INSERT INTO devices (mac_address, room_id, device_type, current_status)
+      VALUES ($1, $2, $3, 'OFFLINE')
+      ON CONFLICT (mac_address) DO UPDATE SET room_id = EXCLUDED.room_id, device_type = EXCLUDED.device_type
+    `, [input.macAddress.toUpperCase(), input.roomId, input.deviceType]);
+  }
+
+  async createRoom(input: { roomCode: string; floorNumber: number; areaM2?: number }) {
+    // Get or create floor for building_id = 1
+    const floorResult = await this.pool.query<{ id: number }>(`
+      INSERT INTO floors (building_id, floor_number) VALUES (1, $1)
+      ON CONFLICT (building_id, floor_number) DO UPDATE SET floor_number = EXCLUDED.floor_number
+      RETURNING id
+    `, [input.floorNumber]);
+    const floorId = floorResult.rows[0].id;
+
+    const roomResult = await this.pool.query<{ id: number; room_code: string; floor_number: number }>(`
+      INSERT INTO rooms (floor_id, room_code, area_m2, is_active) VALUES ($1, $2, $3, true)
+      ON CONFLICT (floor_id, room_code) DO UPDATE SET is_active = true, area_m2 = EXCLUDED.area_m2
+      RETURNING id, room_code, $4::integer AS floor_number
+    `, [floorId, input.roomCode, input.areaM2 ?? 30, input.floorNumber]);
+    return roomResult.rows[0];
+  }
 }

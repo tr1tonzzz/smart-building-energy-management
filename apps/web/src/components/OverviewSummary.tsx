@@ -7,7 +7,7 @@ interface OverviewSummaryProps {
   selectedRoom: RoomData | undefined;
   ewr: EwrData | null;
   totalPowerWatts: number;
-  onNavigateTab: (tab: 'floorplan' | 'telemetry' | 'analytics') => void;
+  onNavigateTab: (tab: 'overview' | 'floorplan' | 'telemetry' | 'analytics' | 'devices') => void;
 }
 
 export const OverviewSummary: React.FC<OverviewSummaryProps> = ({
