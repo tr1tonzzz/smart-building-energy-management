@@ -8,6 +8,7 @@ import { SavingsSimulator } from './components/SavingsSimulator';
 import { RelayControls } from './components/RelayControls';
 import { OverviewSummary } from './components/OverviewSummary';
 import { ExportReports } from './components/ExportReports';
+import { RoomSwitcher } from './components/RoomSwitcher';
 
 const apiBaseUrl = import.meta.env.VITE_API_URL ?? 'http://localhost:3000';
 
@@ -235,6 +236,11 @@ export default function App() {
           status="normal"
         />
       </section>
+
+      {/* Universal Quick Room Switcher (Active on non-overview tabs) */}
+      {activeTab !== 'overview' && (
+        <RoomSwitcher rooms={rooms} selectedRoomId={selectedRoomId} onSelectRoom={setSelectedRoomId} />
+      )}
 
       {/* Clean Tab Separated Views */}
       {activeTab === 'overview' && (
